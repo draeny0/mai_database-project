@@ -1,0 +1,237 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1620" height="1080" viewBox="0 0 1620 1080">
+<style>text{font-family:Segoe UI,Arial,sans-serif;fill:#162c48;font-size:16px}.heading{font-weight:700;font-size:32px}.sub{fill:#4c627d;font-size:16px}.table{font-weight:700;fill:white;font-size:19px}.desc{font-size:14px;fill:#e2efff}.key{font-weight:700;fill:#116f72;font-size:13px}.type{fill:#657991;font-size:14px}.label{font-weight:600;fill:#2556a5;font-size:15px}.note{font-weight:600;font-size:18px}</style>
+<rect width="100%" height="100%" fill="#f3f6fb"/>
+<text x="40" y="56" class="heading" text-anchor="start">Берег   /   Связи банковской системы</text>
+<text x="40" y="90" class="sub" text-anchor="start">PostgreSQL 16     •     Схема bank     •     Ключи и кратности после миграции лимитов</text>
+<text x="1530" y="54" class="label" text-anchor="end">PK   первичный ключ      FK   внешний ключ      UQ   уникальность</text>
+<path d="M350 233H433" stroke="#547ba9" stroke-width="2.2" stroke-linejoin="round" fill="none"/>
+<text x="391" y="221" class="label" text-anchor="middle">1 : N</text>
+<path d="M743 233H826" stroke="#547ba9" stroke-width="2.2" stroke-linejoin="round" fill="none"/>
+<text x="784" y="221" class="label" text-anchor="middle">1 : 1</text>
+<path d="M588 168V136H1374V168" stroke="#547ba9" stroke-width="2.2" stroke-linejoin="round" fill="none"/>
+<text x="981" y="127" class="label" text-anchor="middle">1 : N     •     движения счёта</text>
+<path d="M588 420V477" stroke="#547ba9" stroke-width="2.2" stroke-linejoin="round" fill="none"/>
+<text x="617" y="455" class="label" text-anchor="middle">1 : N</text>
+<path d="M350 576H433" stroke="#547ba9" stroke-width="2.2" stroke-linejoin="round" fill="none"/>
+<text x="391" y="565" class="label" text-anchor="middle">1 : N</text>
+<path d="M743 576H826" stroke="#547ba9" stroke-width="2.2" stroke-linejoin="round" fill="none"/>
+<text x="784" y="565" class="label" text-anchor="middle">1 : N</text>
+<path d="M1136 674H1219" stroke="#547ba9" stroke-width="2.2" stroke-linejoin="round" fill="none"/>
+<text x="1177" y="662" class="label" text-anchor="middle">0..1 : N</text>
+<path d="M1374 327V477" stroke="#547ba9" stroke-width="2.2" stroke-linejoin="round" fill="none"/>
+<text x="1410" y="412" class="label" text-anchor="middle">2 : 1</text>
+<path d="M195 698V806" stroke="#547ba9" stroke-width="2.2" stroke-linejoin="round" fill="none"/>
+<text x="224" y="760" class="label" text-anchor="middle">1 : 1</text>
+<path d="M1529 562H1578V713H1529" stroke="#547ba9" stroke-width="2.2" stroke-linejoin="round" fill="none"/>
+<text x="1578" y="550" class="label" text-anchor="middle">0..1</text>
+<text x="1578" y="738" class="label" text-anchor="middle">0..1</text>
+<rect x="40" y="168" rx="12" width="310" height="159" stroke="#cedaea" fill="white"/>
+<path d="M40 216v-36q0-12 12-12h286q12 0 12 12v36Z" fill="#183860"/>
+<text x="55" y="199" class="table" text-anchor="start">branches</text>
+<text x="336" y="198" class="desc" text-anchor="end">Отделения</text>
+<text x="53" y="243" class="key" text-anchor="start">PK</text>
+<text x="108" y="243" class="" text-anchor="start">id</text>
+<text x="335" y="243" class="type" text-anchor="end">int</text>
+<text x="53" y="274" class="key" text-anchor="start">UQ</text>
+<text x="108" y="274" class="" text-anchor="start">name</text>
+<text x="335" y="274" class="type" text-anchor="end">text</text>
+<text x="53" y="305" class="key" text-anchor="start">UQ</text>
+<text x="108" y="305" class="" text-anchor="start">address</text>
+<text x="335" y="305" class="type" text-anchor="end">text</text>
+<rect x="433" y="168" rx="12" width="310" height="252" stroke="#cedaea" fill="white"/>
+<path d="M433 216v-36q0-12 12-12h286q12 0 12 12v36Z" fill="#183860"/>
+<text x="448" y="199" class="table" text-anchor="start">accounts</text>
+<text x="729" y="198" class="desc" text-anchor="end">Счета</text>
+<text x="446" y="243" class="key" text-anchor="start">PK</text>
+<text x="501" y="243" class="" text-anchor="start">id</text>
+<text x="728" y="243" class="type" text-anchor="end">bigint</text>
+<text x="446" y="274" class="key" text-anchor="start">FK</text>
+<text x="501" y="274" class="" text-anchor="start">branch_id</text>
+<text x="728" y="274" class="type" text-anchor="end">int</text>
+<text x="446" y="305" class="key" text-anchor="start">
+</text>
+<text x="501" y="305" class="" text-anchor="start">kind</text>
+<text x="728" y="305" class="type" text-anchor="end">text</text>
+<text x="446" y="336" class="key" text-anchor="start">
+</text>
+<text x="501" y="336" class="" text-anchor="start">status</text>
+<text x="728" y="336" class="type" text-anchor="end">text</text>
+<text x="446" y="367" class="key" text-anchor="start">
+</text>
+<text x="501" y="367" class="" text-anchor="start">opened_at</text>
+<text x="728" y="367" class="type" text-anchor="end">timestamptz</text>
+<text x="446" y="398" class="key" text-anchor="start">
+</text>
+<text x="501" y="398" class="" text-anchor="start">closed_at</text>
+<text x="728" y="398" class="type" text-anchor="end">timestamptz</text>
+<rect x="826" y="168" rx="12" width="310" height="128" stroke="#cedaea" fill="white"/>
+<path d="M826 216v-36q0-12 12-12h286q12 0 12 12v36Z" fill="#126c70"/>
+<text x="841" y="199" class="table" text-anchor="start">balances</text>
+<text x="1122" y="198" class="desc" text-anchor="end">Остатки</text>
+<text x="839" y="243" class="key" text-anchor="start">PK FK</text>
+<text x="894" y="243" class="" text-anchor="start">account_id</text>
+<text x="1121" y="243" class="type" text-anchor="end">bigint</text>
+<text x="839" y="274" class="key" text-anchor="start">
+</text>
+<text x="894" y="274" class="" text-anchor="start">amount</text>
+<text x="1121" y="274" class="type" text-anchor="end">numeric(18,2)</text>
+<rect x="1219" y="168" rx="12" width="310" height="159" stroke="#cedaea" fill="white"/>
+<path d="M1219 216v-36q0-12 12-12h286q12 0 12 12v36Z" fill="#126c70"/>
+<text x="1234" y="199" class="table" text-anchor="start">entries</text>
+<text x="1515" y="198" class="desc" text-anchor="end">Проводки</text>
+<text x="1232" y="243" class="key" text-anchor="start">PK FK</text>
+<text x="1287" y="243" class="" text-anchor="start">operation_id</text>
+<text x="1514" y="243" class="type" text-anchor="end">bigint</text>
+<text x="1232" y="274" class="key" text-anchor="start">PK FK</text>
+<text x="1287" y="274" class="" text-anchor="start">account_id</text>
+<text x="1514" y="274" class="type" text-anchor="end">bigint</text>
+<text x="1232" y="305" class="key" text-anchor="start">
+</text>
+<text x="1287" y="305" class="" text-anchor="start">delta</text>
+<text x="1514" y="305" class="type" text-anchor="end">numeric(18,2)</text>
+<rect x="40" y="477" rx="12" width="310" height="221" stroke="#cedaea" fill="white"/>
+<path d="M40 525v-36q0-12 12-12h286q12 0 12 12v36Z" fill="#183860"/>
+<text x="55" y="508" class="table" text-anchor="start">clients</text>
+<text x="336" y="507" class="desc" text-anchor="end">Клиенты</text>
+<text x="53" y="552" class="key" text-anchor="start">PK</text>
+<text x="108" y="552" class="" text-anchor="start">id</text>
+<text x="335" y="552" class="type" text-anchor="end">bigint</text>
+<text x="53" y="583" class="key" text-anchor="start">
+</text>
+<text x="108" y="583" class="" text-anchor="start">full_name</text>
+<text x="335" y="583" class="type" text-anchor="end">text</text>
+<text x="53" y="614" class="key" text-anchor="start">UQ</text>
+<text x="108" y="614" class="" text-anchor="start">phone</text>
+<text x="335" y="614" class="type" text-anchor="end">text</text>
+<text x="53" y="645" class="key" text-anchor="start">
+</text>
+<text x="108" y="645" class="" text-anchor="start">born</text>
+<text x="335" y="645" class="type" text-anchor="end">date</text>
+<text x="53" y="676" class="key" text-anchor="start">
+</text>
+<text x="108" y="676" class="" text-anchor="start">created_at</text>
+<text x="335" y="676" class="type" text-anchor="end">timestamptz</text>
+<rect x="433" y="477" rx="12" width="310" height="159" stroke="#cedaea" fill="white"/>
+<path d="M433 525v-36q0-12 12-12h286q12 0 12 12v36Z" fill="#183860"/>
+<text x="448" y="508" class="table" text-anchor="start">holders</text>
+<text x="729" y="507" class="desc" text-anchor="end">Права на счёт</text>
+<text x="446" y="552" class="key" text-anchor="start">PK FK</text>
+<text x="501" y="552" class="" text-anchor="start">account_id</text>
+<text x="728" y="552" class="type" text-anchor="end">bigint</text>
+<text x="446" y="583" class="key" text-anchor="start">PK FK</text>
+<text x="501" y="583" class="" text-anchor="start">client_id</text>
+<text x="728" y="583" class="type" text-anchor="end">bigint</text>
+<text x="446" y="614" class="key" text-anchor="start">
+</text>
+<text x="501" y="614" class="" text-anchor="start">authority</text>
+<text x="728" y="614" class="type" text-anchor="end">text</text>
+<rect x="826" y="477" rx="12" width="310" height="283" stroke="#cedaea" fill="white"/>
+<path d="M826 525v-36q0-12 12-12h286q12 0 12 12v36Z" fill="#183860"/>
+<text x="841" y="508" class="table" text-anchor="start">cards</text>
+<text x="1122" y="507" class="desc" text-anchor="end">Карты</text>
+<text x="839" y="552" class="key" text-anchor="start">PK</text>
+<text x="894" y="552" class="" text-anchor="start">id</text>
+<text x="1121" y="552" class="type" text-anchor="end">bigint</text>
+<text x="839" y="583" class="key" text-anchor="start">FK¹</text>
+<text x="894" y="583" class="" text-anchor="start">account_id</text>
+<text x="1121" y="583" class="type" text-anchor="end">bigint</text>
+<text x="839" y="614" class="key" text-anchor="start">FK¹</text>
+<text x="894" y="614" class="" text-anchor="start">client_id</text>
+<text x="1121" y="614" class="type" text-anchor="end">bigint</text>
+<text x="839" y="645" class="key" text-anchor="start">
+</text>
+<text x="894" y="645" class="" text-anchor="start">status</text>
+<text x="1121" y="645" class="type" text-anchor="end">text</text>
+<text x="839" y="676" class="key" text-anchor="start">
+</text>
+<text x="894" y="676" class="" text-anchor="start">issued_on</text>
+<text x="1121" y="676" class="type" text-anchor="end">date</text>
+<text x="839" y="707" class="key" text-anchor="start">
+</text>
+<text x="894" y="707" class="" text-anchor="start">expires_on</text>
+<text x="1121" y="707" class="type" text-anchor="end">date</text>
+<text x="839" y="738" class="key" text-anchor="start">
+</text>
+<text x="894" y="738" class="" text-anchor="start">daily_limit</text>
+<text x="1121" y="738" class="type" text-anchor="end">numeric(12,2)</text>
+<rect x="1219" y="477" rx="12" width="310" height="283" stroke="#cedaea" fill="white"/>
+<path d="M1219 525v-36q0-12 12-12h286q12 0 12 12v36Z" fill="#126c70"/>
+<text x="1234" y="508" class="table" text-anchor="start">operations</text>
+<text x="1515" y="507" class="desc" text-anchor="end">Операции</text>
+<text x="1232" y="552" class="key" text-anchor="start">PK</text>
+<text x="1287" y="552" class="" text-anchor="start">id</text>
+<text x="1514" y="552" class="type" text-anchor="end">bigint</text>
+<text x="1232" y="583" class="key" text-anchor="start">UQ</text>
+<text x="1287" y="583" class="" text-anchor="start">request_id</text>
+<text x="1514" y="583" class="type" text-anchor="end">uuid</text>
+<text x="1232" y="614" class="key" text-anchor="start">
+</text>
+<text x="1287" y="614" class="" text-anchor="start">kind</text>
+<text x="1514" y="614" class="type" text-anchor="end">text</text>
+<text x="1232" y="645" class="key" text-anchor="start">
+</text>
+<text x="1287" y="645" class="" text-anchor="start">booked_at</text>
+<text x="1514" y="645" class="type" text-anchor="end">timestamptz</text>
+<text x="1232" y="676" class="key" text-anchor="start">
+</text>
+<text x="1287" y="676" class="" text-anchor="start">memo</text>
+<text x="1514" y="676" class="type" text-anchor="end">text</text>
+<text x="1232" y="707" class="key" text-anchor="start">FK</text>
+<text x="1287" y="707" class="" text-anchor="start">card_id</text>
+<text x="1514" y="707" class="type" text-anchor="end">bigint</text>
+<text x="1232" y="738" class="key" text-anchor="start">FK UQ</text>
+<text x="1287" y="738" class="" text-anchor="start">original_id</text>
+<text x="1514" y="738" class="type" text-anchor="end">bigint</text>
+<rect x="40" y="806" rx="12" width="310" height="159" stroke="#cedaea" fill="white"/>
+<path d="M40 854v-36q0-12 12-12h286q12 0 12 12v36Z" fill="#183860"/>
+<text x="55" y="837" class="table" text-anchor="start">documents</text>
+<text x="336" y="836" class="desc" text-anchor="end">Паспорта</text>
+<text x="53" y="881" class="key" text-anchor="start">PK FK</text>
+<text x="108" y="881" class="" text-anchor="start">client_id</text>
+<text x="335" y="881" class="type" text-anchor="end">bigint</text>
+<text x="53" y="912" class="key" text-anchor="start">UQ</text>
+<text x="108" y="912" class="" text-anchor="start">number</text>
+<text x="335" y="912" class="type" text-anchor="end">text</text>
+<text x="53" y="943" class="key" text-anchor="start">
+</text>
+<text x="108" y="943" class="" text-anchor="start">issued_on</text>
+<text x="335" y="943" class="type" text-anchor="end">date</text>
+<rect x="433" y="725" rx="12" width="310" height="283" stroke="#cedaea" fill="white"/>
+<path d="M433 773v-36q0-12 12-12h286q12 0 12 12v36Z" fill="#57677d"/>
+<text x="448" y="756" class="table" text-anchor="start">audit_log</text>
+<text x="729" y="755" class="desc" text-anchor="end">Аудит</text>
+<text x="446" y="800" class="key" text-anchor="start">PK</text>
+<text x="501" y="800" class="" text-anchor="start">id</text>
+<text x="728" y="800" class="type" text-anchor="end">bigint</text>
+<text x="446" y="831" class="key" text-anchor="start">
+</text>
+<text x="501" y="831" class="" text-anchor="start">entity</text>
+<text x="728" y="831" class="type" text-anchor="end">text</text>
+<text x="446" y="862" class="key" text-anchor="start">
+</text>
+<text x="501" y="862" class="" text-anchor="start">action</text>
+<text x="728" y="862" class="type" text-anchor="end">text</text>
+<text x="446" y="893" class="key" text-anchor="start">
+</text>
+<text x="501" y="893" class="" text-anchor="start">changed_at</text>
+<text x="728" y="893" class="type" text-anchor="end">timestamptz</text>
+<text x="446" y="924" class="key" text-anchor="start">
+</text>
+<text x="501" y="924" class="" text-anchor="start">actor</text>
+<text x="728" y="924" class="type" text-anchor="end">text</text>
+<text x="446" y="955" class="key" text-anchor="start">
+</text>
+<text x="501" y="955" class="" text-anchor="start">before_row</text>
+<text x="728" y="955" class="type" text-anchor="end">jsonb</text>
+<text x="446" y="986" class="key" text-anchor="start">
+</text>
+<text x="501" y="986" class="" text-anchor="start">after_row</text>
+<text x="728" y="986" class="type" text-anchor="end">jsonb</text>
+<text x="826" y="826" class="note" text-anchor="start">Как читать схему</text>
+<text x="826" y="862" class="sub" text-anchor="start">¹ Оба поля карты образуют один внешний ключ на holders.</text>
+<text x="826" y="894" class="sub" text-anchor="start">На клиентский счёт приходится один владелец и любое число доверенных лиц.</text>
+<text x="826" y="926" class="sub" text-anchor="start">Касса не имеет владельца. За каждой операцией закреплены две проводки.</text>
+<text x="826" y="958" class="sub" text-anchor="start">Связь operations с самой собой хранит одно возможное сторно.</text>
+<text x="826" y="990" class="sub" text-anchor="start">Аудит получают триггеры клиентов, счетов и карт. Внешних ключей у него нет.</text>
+<text x="40" y="1045" class="sub" text-anchor="start">Для 1 : N допускается отсутствие дочерних строк. Функция book проверяет обе проводки до завершения операции.</text>
+</svg>
