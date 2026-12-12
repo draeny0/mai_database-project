@@ -1,0 +1,9 @@
+.env
+bin/
+obj/
+.idea/
+.vscode/
+.DS_Store
+/docs/*
+!/docs/er.svg
+!/docs/team.pdf
