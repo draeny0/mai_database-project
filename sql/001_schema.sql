@@ -127,3 +127,49 @@ BEGIN
 END $$;
 CREATE TRIGGER valid_document BEFORE INSERT OR UPDATE ON documents
 FOR EACH ROW EXECUTE FUNCTION check_document();
+
+CREATE FUNCTION init_balance() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+    INSERT INTO balances(account_id) VALUES(NEW.id);
+    RETURN NEW;
+END $$;
+CREATE TRIGGER zero_balance AFTER INSERT ON accounts
+FOR EACH ROW EXECUTE FUNCTION init_balance();
+
+CREATE FUNCTION account_transition() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+    IF OLD.status='closed' THEN RAISE EXCEPTION 'Счёт уже закрыт'; END IF;
+    IF NEW.status='closed' THEN
+        IF (SELECT amount FROM balances WHERE account_id=OLD.id) <> 0 THEN
+            RAISE EXCEPTION 'Сначала обнулите остаток счёта';
+        END IF;
+        UPDATE cards SET status='closed' WHERE account_id=OLD.id AND status<>'closed';
+        NEW.closed_at := clock_timestamp();
+    END IF;
+    RETURN NEW;
+END $$;
+CREATE TRIGGER close_account BEFORE UPDATE OF status ON accounts
+FOR EACH ROW EXECUTE FUNCTION account_transition();
+
+CREATE FUNCTION apply_entry() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+    -- Служебный счёт кассы отражает встречные движения, его знак произвольный.
+    UPDATE balances b SET amount = b.amount + NEW.delta
+    FROM accounts a WHERE a.id = NEW.account_id AND b.account_id = a.id
+      AND a.status = 'active' AND (a.kind='cash' OR b.amount + NEW.delta >= 0);
+    IF NOT FOUND THEN RAISE EXCEPTION 'Недостаточно средств или счёт недоступен'; END IF;
+    RETURN NEW;
+END $$;
+CREATE TRIGGER post_balance AFTER INSERT ON entries
+FOR EACH ROW EXECUTE FUNCTION apply_entry();
+
+CREATE FUNCTION immutable_record() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+    RAISE EXCEPTION 'История неизменяема. Используйте сторно';
+END $$;
+CREATE TRIGGER keep_entries BEFORE UPDATE OR DELETE ON entries
+FOR EACH ROW EXECUTE FUNCTION immutable_record();
+CREATE TRIGGER keep_operations BEFORE UPDATE OR DELETE ON operations
+FOR EACH ROW EXECUTE FUNCTION immutable_record();
+CREATE TRIGGER keep_audit BEFORE UPDATE OR DELETE ON audit_log
+FOR EACH ROW EXECUTE FUNCTION immutable_record();
