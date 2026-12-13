@@ -127,3 +127,26 @@ BEGIN
 END $$;
 CREATE TRIGGER valid_document BEFORE INSERT OR UPDATE ON documents
 FOR EACH ROW EXECUTE FUNCTION check_document();
+
+CREATE FUNCTION init_balance() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+    INSERT INTO balances(account_id) VALUES(NEW.id);
+    RETURN NEW;
+END $$;
+CREATE TRIGGER zero_balance AFTER INSERT ON accounts
+FOR EACH ROW EXECUTE FUNCTION init_balance();
+
+CREATE FUNCTION account_transition() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+    IF OLD.status='closed' THEN RAISE EXCEPTION 'Счёт уже закрыт'; END IF;
+    IF NEW.status='closed' THEN
+        IF (SELECT amount FROM balances WHERE account_id=OLD.id) <> 0 THEN
+            RAISE EXCEPTION 'Сначала обнулите остаток счёта';
+        END IF;
+        UPDATE cards SET status='closed' WHERE account_id=OLD.id AND status<>'closed';
+        NEW.closed_at := clock_timestamp();
+    END IF;
+    RETURN NEW;
+END $$;
+CREATE TRIGGER close_account BEFORE UPDATE OF status ON accounts
+FOR EACH ROW EXECUTE FUNCTION account_transition();
