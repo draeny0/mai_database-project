@@ -20,6 +20,14 @@ BEGIN
     RETURN aid;
 END $$;
 
+CREATE FUNCTION change_account(p_account bigint, p_status text) RETURNS void
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, bank, pg_temp AS $$
+BEGIN
+    PERFORM FROM accounts WHERE id=p_account AND kind='checking' FOR UPDATE;
+    IF NOT FOUND THEN RAISE EXCEPTION 'Нет такого клиентского счёта'; END IF;
+    UPDATE accounts SET status=p_status WHERE id=p_account;
+END $$;
+
 CREATE FUNCTION issue_card(p_account bigint, p_client bigint) RETURNS bigint
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, bank, pg_temp AS $$
 DECLARE new_id bigint;
