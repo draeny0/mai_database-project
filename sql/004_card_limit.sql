@@ -50,3 +50,16 @@ BEGIN
     END IF;
     RAISE EXCEPTION 'Недопустимый вид операции';
 END $$;
+
+CREATE FUNCTION reverse_payment(p_original bigint,reason text,token uuid) RETURNS bigint
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, bank, pg_temp AS $$
+DECLARE src bigint; dst bigint; amount_rub numeric;
+BEGIN
+    SELECT plus.account_id,minus.account_id,plus.delta INTO src,dst,amount_rub
+    FROM operations o JOIN entries plus ON plus.operation_id=o.id AND plus.delta>0
+    JOIN entries minus ON minus.operation_id=o.id AND minus.delta<0
+    WHERE o.id=p_original AND o.kind<>'reversal';
+    IF NOT FOUND THEN RAISE EXCEPTION 'Нет исходной операции для сторно'; END IF;
+    -- UNIQUE(original_id) разрешает только одно сторно даже при гонке.
+    RETURN book('reversal',src,dst,amount_rub,reason,token,NULL,p_original);
+END $$;
