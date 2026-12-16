@@ -32,3 +32,13 @@ SECURITY DEFINER SET search_path = pg_catalog, bank, pg_temp AS $$
 BEGIN
     REFRESH MATERIALIZED VIEW branch_month;
 END $$;
+
+-- Логин приложения не владеет объектами и не может менять журнал или остатки.
+REVOKE ALL ON ALL FUNCTIONS IN SCHEMA bank FROM PUBLIC;
+GRANT USAGE ON SCHEMA bank TO bank_app;
+GRANT SELECT ON branches,clients,documents,holders,cards,account_list,journal,
+                reconciliation,branch_month,entries,operations TO bank_app;
+GRANT UPDATE(full_name,phone,born),DELETE ON clients TO bank_app;
+GRANT UPDATE(number,issued_on) ON documents TO bank_app;
+GRANT EXECUTE ON FUNCTION register_client,open_account,issue_card,change_account,
+                          change_card,pay,reverse_payment,refresh_stats TO bank_app;

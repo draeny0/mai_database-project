@@ -13,6 +13,11 @@ static class Migrations
                 CREATE TABLE IF NOT EXISTS schema_versions (
                   filename text PRIMARY KEY, applied_at timestamptz NOT NULL DEFAULT now())
                 """);
+            if (db.Sql("SELECT 1 FROM pg_roles WHERE rolname='bank_app'") is null)
+            {
+                var password = (string)db.Sql("SELECT quote_literal(@p0)", Db.Env("APP_PASSWORD"))!;
+                db.Sql($"CREATE ROLE bank_app LOGIN PASSWORD {password}");
+            }
             tx.Commit();
         }
         foreach (var file in Directory.GetFiles("sql","*.sql").Order())
