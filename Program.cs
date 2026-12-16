@@ -50,8 +50,38 @@ app.Use(async (context,next) =>
 });
 app.UseDefaultFiles();
 app.UseStaticFiles();
+app.MapGet("/clients.csv", () => Results.File(Path.GetFullPath("examples/clients.csv"),"text/csv","clients.csv"));
 app.MapGet("/health", (Db db) => db.Sql("SELECT 1 FROM bank.branches LIMIT 1") is int
     ? Results.Ok() : Results.StatusCode(503));
 
 var api=app.MapGroup("/api");
+// Анкеты клиентов.
+api.MapPost("/clients", (Db db,Client c) => new { id=Banking.Register(db,c) });
+api.MapPut("/clients/{id:long}", (Db db,long id,Client c) => new { id=Banking.Edit(db,id,c) });
+api.MapDelete("/clients/{id:long}", (Db db,long id) =>
+    db.Sql("DELETE FROM clients WHERE id=@p0 RETURNING id",id) is long
+        ? Results.Ok(new {id}) : Results.NotFound(new {error="Клиент не найден"}));
+api.MapPost("/import", async (Db db,HttpRequest request) =>
+{
+    using var reader=new StreamReader(request.Body);
+    return Banking.Import(db,await reader.ReadToEndAsync());
+});
+// Счета и карты.
+api.MapPost("/accounts", (Db db,Account a) => new
+    {id=db.Sql("SELECT open_account(@p0,@p1,@p2)",a.ClientId,a.BranchId,a.WithCard)});
+api.MapPost("/cards", (Db db,Card c) => new {id=db.Sql("SELECT issue_card(@p0,@p1)",c.AccountId,c.ClientId)});
+api.MapPut("/accounts/{id:long}", (Db db,long id,State s) =>
+{
+    db.Sql("SELECT change_account(@p0,@p1)",id,s.Status);
+    return new {id};
+});
+api.MapPut("/cards/{id:long}", (Db db,long id,State s) =>
+{
+    db.Sql("SELECT change_card(@p0,@p1,@p2::numeric)",id,s.Status,s.Limit);
+    return new {id};
+});
+// Перевод из формы попадает сюда, затем в Banking.Pay и SQL-функцию pay.
+api.MapPost("/operations", (Db db,Payment p) => new {id=Banking.Pay(db,p)});
+api.MapPost("/operations/{id:long}/reverse", (Db db,long id,Reversal r) =>
+    new {id=db.Sql("SELECT reverse_payment(@p0,@p1,@p2)",id,r.Memo,Banking.RequireToken(r.Token))});
 app.Run();
