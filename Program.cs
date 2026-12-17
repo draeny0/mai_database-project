@@ -55,6 +55,25 @@ app.MapGet("/health", (Db db) => db.Sql("SELECT 1 FROM bank.branches LIMIT 1") i
     ? Results.Ok() : Results.StatusCode(503));
 
 var api=app.MapGroup("/api");
+api.MapGet("/options", (Db db) => new
+{
+    branches=db.Rows("SELECT id,name FROM branches ORDER BY id"),
+    accounts=db.Rows("SELECT id,full_name,amount FROM account_list WHERE status='active' ORDER BY id"),
+    cards=db.Rows("SELECT id,account_id FROM cards WHERE status='active' AND expires_on>=current_date ORDER BY id"),
+    holders=db.Rows("SELECT h.account_id,h.client_id,c.full_name FROM holders h JOIN clients c ON c.id=h.client_id ORDER BY h.account_id,h.authority DESC")
+});
+// Списки, две проводки одной операции и выписка по счёту.
+api.MapGet("/list/{entity}", Queries.List);
+api.MapGet("/operations/{id:long}/entries", (Db db,long id) => db.Rows("""
+    SELECT account_id, delta, sum(delta) OVER () AS total
+    FROM entries WHERE operation_id=@p0 ORDER BY delta
+    """,id));
+api.MapGet("/accounts/{id:long}/statement", (Db db,long id,int? page) => db.Rows("""
+    SELECT e.operation_id,o.booked_at,o.memo,e.delta FROM
+      (SELECT operation_id,delta FROM entries WHERE account_id=@p0
+       ORDER BY operation_id DESC LIMIT 11 OFFSET @p1) e
+      JOIN operations o ON o.id=e.operation_id ORDER BY e.operation_id DESC
+    """,id,Queries.Offset(page)));
 // Анкеты клиентов.
 api.MapPost("/clients", (Db db,Client c) => new { id=Banking.Register(db,c) });
 api.MapPut("/clients/{id:long}", (Db db,long id,Client c) => new { id=Banking.Edit(db,id,c) });
