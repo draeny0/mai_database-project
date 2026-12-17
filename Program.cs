@@ -55,6 +55,26 @@ app.MapGet("/health", (Db db) => db.Sql("SELECT 1 FROM bank.branches LIMIT 1") i
     ? Results.Ok() : Results.StatusCode(503));
 
 var api=app.MapGroup("/api");
+// Главная страница и справочники для выбора счёта или карты.
+api.MapGet("/overview", (Db db) => new
+{
+    metrics=db.Rows("""
+        SELECT (SELECT count(*) FROM clients) clients,
+          (SELECT count(*) FROM account_list WHERE status='active') accounts,
+          coalesce(sum(amount),0) funds,(SELECT count(*) FROM operations) operations
+        FROM account_list
+        """)[0],
+    chart=db.Rows("""
+        SELECT booked_at::date AS day, sum(amount) total,count(*) qty FROM journal
+        WHERE kind='transfer' AND reversed_by IS NULL GROUP BY 1 ORDER BY 1 DESC LIMIT 14
+        """),
+    branches=db.Rows("""
+        SELECT b.name,count(a.id) qty,coalesce(sum(amount),0) total FROM branches b
+        LEFT JOIN account_list a ON a.branch_id=b.id GROUP BY b.id ORDER BY total DESC,b.id
+        """),
+    latest=db.Rows("SELECT * FROM journal ORDER BY booked_at DESC,id DESC LIMIT 6")
+});
+
 api.MapGet("/options", (Db db) => new
 {
     branches=db.Rows("SELECT id,name FROM branches ORDER BY id"),
@@ -103,4 +123,12 @@ api.MapPut("/cards/{id:long}", (Db db,long id,State s) =>
 api.MapPost("/operations", (Db db,Payment p) => new {id=Banking.Pay(db,p)});
 api.MapPost("/operations/{id:long}/reverse", (Db db,long id,Reversal r) =>
     new {id=db.Sql("SELECT reverse_payment(@p0,@p1,@p2)",id,r.Memo,Banking.RequireToken(r.Token))});
+// В каждом файле sql/reports один готовый SELECT.
+api.MapGet("/reports/{number:int}", (Db db,int number,int? page) =>
+    db.Rows(Db.Report(number)+" LIMIT 11 OFFSET @p0",Queries.Offset(page)));
+api.MapPost("/refresh", (Db db) =>
+{
+    db.Sql("SELECT refresh_stats()");
+    return new {ok=true};
+});
 app.Run();

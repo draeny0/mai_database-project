@@ -16,6 +16,7 @@ static class Queries
             "cards" => ("""
                 SELECT k.*,c.full_name FROM cards k JOIN clients c ON c.id=k.client_id
                 ""","concat_ws(' ',id,account_id,full_name)","status","daily_limit DESC"),
+            "operations" => ("SELECT * FROM journal","concat_ws(' ',id,src,dst,memo)","kind","amount DESC"),
             _ => throw new ArgumentException("Нет такой коллекции")
         };
         var order = sort switch
