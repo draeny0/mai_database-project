@@ -55,6 +55,45 @@ app.MapGet("/health", (Db db) => db.Sql("SELECT 1 FROM bank.branches LIMIT 1") i
     ? Results.Ok() : Results.StatusCode(503));
 
 var api=app.MapGroup("/api");
+// Главная страница и справочники для выбора счёта или карты.
+api.MapGet("/overview", (Db db) => new
+{
+    metrics=db.Rows("""
+        SELECT (SELECT count(*) FROM clients) clients,
+          (SELECT count(*) FROM account_list WHERE status='active') accounts,
+          coalesce(sum(amount),0) funds,(SELECT count(*) FROM operations) operations
+        FROM account_list
+        """)[0],
+    chart=db.Rows("""
+        SELECT booked_at::date AS day, sum(amount) total,count(*) qty FROM journal
+        WHERE kind='transfer' AND reversed_by IS NULL GROUP BY 1 ORDER BY 1 DESC LIMIT 14
+        """),
+    branches=db.Rows("""
+        SELECT b.name,count(a.id) qty,coalesce(sum(amount),0) total FROM branches b
+        LEFT JOIN account_list a ON a.branch_id=b.id GROUP BY b.id ORDER BY total DESC,b.id
+        """),
+    latest=db.Rows("SELECT * FROM journal ORDER BY booked_at DESC,id DESC LIMIT 6")
+});
+
+api.MapGet("/options", (Db db) => new
+{
+    branches=db.Rows("SELECT id,name FROM branches ORDER BY id"),
+    accounts=db.Rows("SELECT id,full_name,amount FROM account_list WHERE status='active' ORDER BY id"),
+    cards=db.Rows("SELECT id,account_id FROM cards WHERE status='active' AND expires_on>=current_date ORDER BY id"),
+    holders=db.Rows("SELECT h.account_id,h.client_id,c.full_name FROM holders h JOIN clients c ON c.id=h.client_id ORDER BY h.account_id,h.authority DESC")
+});
+// Списки, две проводки одной операции и выписка по счёту.
+api.MapGet("/list/{entity}", Queries.List);
+api.MapGet("/operations/{id:long}/entries", (Db db,long id) => db.Rows("""
+    SELECT account_id, delta, sum(delta) OVER () AS total
+    FROM entries WHERE operation_id=@p0 ORDER BY delta
+    """,id));
+api.MapGet("/accounts/{id:long}/statement", (Db db,long id,int? page) => db.Rows("""
+    SELECT e.operation_id,o.booked_at,o.memo,e.delta FROM
+      (SELECT operation_id,delta FROM entries WHERE account_id=@p0
+       ORDER BY operation_id DESC LIMIT 11 OFFSET @p1) e
+      JOIN operations o ON o.id=e.operation_id ORDER BY e.operation_id DESC
+    """,id,Queries.Offset(page)));
 // Анкеты клиентов.
 api.MapPost("/clients", (Db db,Client c) => new { id=Banking.Register(db,c) });
 api.MapPut("/clients/{id:long}", (Db db,long id,Client c) => new { id=Banking.Edit(db,id,c) });
@@ -84,4 +123,12 @@ api.MapPut("/cards/{id:long}", (Db db,long id,State s) =>
 api.MapPost("/operations", (Db db,Payment p) => new {id=Banking.Pay(db,p)});
 api.MapPost("/operations/{id:long}/reverse", (Db db,long id,Reversal r) =>
     new {id=db.Sql("SELECT reverse_payment(@p0,@p1,@p2)",id,r.Memo,Banking.RequireToken(r.Token))});
+// В каждом файле sql/reports один готовый SELECT.
+api.MapGet("/reports/{number:int}", (Db db,int number,int? page) =>
+    db.Rows(Db.Report(number)+" LIMIT 11 OFFSET @p0",Queries.Offset(page)));
+api.MapPost("/refresh", (Db db) =>
+{
+    db.Sql("SELECT refresh_stats()");
+    return new {ok=true};
+});
 app.Run();
