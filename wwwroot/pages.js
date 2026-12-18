@@ -1,0 +1,50 @@
+'use strict';
+
+// Одна таблица для главной страницы и полного журнала.
+function operations(list, short=false) {
+  const headers = ['Операция','Дата и время','Со счёта','На счёт','Сумма','Статус'];
+  if (!short) headers.splice(4,0,'Назначение');
+
+  const data = list.map((r,i) => {
+    const type = {transfer:'operations', atm:'cards'}[r.kind] || r.kind;
+    const number = small('№ '+r.id);
+    let status = '<span class="tag active">Проведена</span>';
+    if (r.reversed_by) status = 'Отменена · № ' + r.reversed_by;
+    else if (r.original_id) status = 'Сторно № ' + r.original_id;
+
+    const cells = [
+      `<div class="type"><span class="icon ${r.kind}">${icon(type)}</span>
+       <div>${kinds[r.kind]}${number}</div></div>`,
+      when(r.booked_at),
+      (r.kind==='deposit' ? 'Касса № ' : '№ ') + r.src,
+      (['withdraw','atm'].includes(r.kind) ? 'Касса № ' : '№ ') + r.dst,
+      '<div class="money">' + rub(r.amount) + '</div>',
+      status
+    ];
+    if (!short) cells.splice(4,0,esc(r.memo) + (r.card_id ? small('Карта № '+r.card_id) : ''));
+    return cells;
+  });
+  return table(headers,data);
+}
+
+// График и сводка используют уже рассчитанные в PostgreSQL суммы.
+function chart(input){
+ const data=[...input].reverse(),max=Math.max(5000,Math.ceil(Math.max(...data.map(x=>x.total))/5000)*5000);
+ if(!data.length)return '<p class="empty">Нет переводов</p>';
+ const pts=data.map((r,i)=>[48+i*495/Math.max(1,data.length-1),184-166*r.total/max]);
+ const line=pts.map(p=>p.join(',')).join(' ');
+ return `<svg class="linechart" viewBox="0 0 565 216" role="img" aria-label="Сумма переводов по дням в рублях">
+ <defs><linearGradient id="tint" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#5284f5" stop-opacity=".28"/><stop offset="1" stop-color="#5284f5" stop-opacity=".015"/></linearGradient></defs>
+ ${[0,1,2,3,4].map(t=>`<path stroke="#e6ebf4" stroke-dasharray="4 4" d="M48 ${184-41.5*t}h495"/><text x="0" y="${188-41.5*t}">${num(max*t/4)}</text>`).join('')}
+ <polygon points="48,184 ${line} 543,184" fill="url(#tint)"/>
+ <polyline points="${line}" fill="none" stroke="#2864e6" stroke-width="3" stroke-linejoin="round"/>
+ ${pts.map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="3.6" fill="white" stroke="#2864e6" stroke-width="2"><title>${when(data[i].day)} · ${rub(data[i].total)}</title></circle>${(i%2===0&&i!==pts.length-2)||i===pts.length-1?`<text x="${x}" y="208" text-anchor="middle">${when(data[i].day).slice(0,5)}</text>`:''}`).join('')}</svg>`;
+}
+function overview(d){
+ const m=d.metrics;
+ return header('Сводка по всем отделениям','')+
+ `<div class="metrics">${[['funds','Средства клиентов',rub(m.funds),''],['clients','Клиенты',num(m.clients),'mint'],['accounts','Активные счета',num(m.accounts),'lilac'],['operations','Операции',num(m.operations),'gold']].map(([k,t,v,cl])=>`<section class="panel metric"><div><p>${t}</p><b>${v}</b></div><span class="icon ${cl}">${icon(k)}</span></section>`).join('')}</div>
+ <div class="graphs"><section class="panel"><h2>Внутренние переводы</h2><p class="sub">Последние 14 дней с переводами · ₽</p><div class="graphbody">${chart(d.chart)}</div></section>
+ <section class="panel"><h2>Средства по отделениям</h2><p class="sub">Доля в общем остатке</p>${d.branches.map(b=>`<div class="branch"><div class="between"><span>${esc(b.name)}</span><b>${num(b.total)} ₽</b></div><div class="bar"><div style="width:${m.funds?100*b.total/m.funds:0}%"></div></div></div>`).join('')}</section></div>
+ <section class="panel"><div class="panel-title between"><h2>Последние операции</h2></div>${operations(d.latest,true)}</section>`;
+}
