@@ -1,8 +1,9 @@
 'use strict';
 const $ = s=>document.querySelector(s), main=$('main'), dialog=$('dialog');
-const pages={home:'Обзор',clients:'Клиенты',accounts:'Счета',cards:'Карты',operations:'Операции'};
+const pages={home:'Обзор',clients:'Клиенты',accounts:'Счета',cards:'Карты',operations:'Операции',reports:'Отчёты'};
 const kinds={transfer:'Перевод',deposit:'Пополнение',withdraw:'Выдача в кассе',atm:'Снятие по карте',reversal:'Сторно'};
 const states={active:'Активен',blocked:'Заблокирован',closed:'Закрыт'};
+const reports=['Показатели отделений','Счета без движений','Выше среднего по отделению','Повторные переводы','Счета с заблокированными картами','История остатков','Приток средств по месяцам','Рейтинг отправителей','Сверка с журналом','Доля сторно'];
 const paths={
  home:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
  clients:'M16 21v-2a5 5 0 0 0-5-5H7a5 5 0 0 0-5 5v2 M13 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M17 4q6 3 0 6 M18 14q4 1 4 6',
