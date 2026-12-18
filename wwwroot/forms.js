@@ -113,6 +113,7 @@ async function action(a,r){
  if(a==='retry')return load();
  if(a==='entries')return showEntries(r);
  if(a==='statement')return statement(r);
+ if(a==='refresh'){await api('refresh',{});notify('Снимок обновлён');return load()}
  if(a==='client')return modal(r?'Изменить анкету':'Новый клиент',
   input('Фамилия и имя','name',r?.full_name,'text','minlength="3" maxlength="100"')+
   input('Телефон','phone',r?.phone||'+7','tel','pattern="[+]7[0-9]{10}" maxlength="12"')+

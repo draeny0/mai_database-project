@@ -21,6 +21,7 @@ async function load(reset=false) {
 
   let path;
   if (section === 'home') path = 'overview';
+  else if (section === 'reports') path = 'reports/' + report + '?page=' + page;
   else path = 'list/' + section + '?' + new URLSearchParams({q, filter, sort, page});
 
   try {
@@ -37,7 +38,7 @@ async function load(reset=false) {
       page--;
       return load();
     }
-    main.innerHTML = collection(data);
+    main.innerHTML = section === 'reports' ? analytics(data) : collection(data);
   } catch (error) {
     main.innerHTML = '<p class="error">' + esc(error.message) + '</p>' + btn('retry','Обновить','primary');
   }
@@ -71,7 +72,11 @@ main.onsubmit = event => {
 };
 
 main.onchange = event => {
-  if (event.target.tagName === 'SELECT') {
+  if (event.target.id === 'report') {
+    report = Number(event.target.value);
+    page = 1;
+    load();
+  } else if (event.target.tagName === 'SELECT') {
     event.target.form.requestSubmit();
   }
 };

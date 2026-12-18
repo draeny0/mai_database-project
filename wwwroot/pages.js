@@ -72,3 +72,12 @@ function collection(data){
  <select name="sort" aria-label="Сортировка">${options({'':'Сначала новые',first:'Сначала ранние',extra},sort)}</select>
  <button>Найти</button></form>${content}${pager(data.length>10)}</section>`;
 }
+function analytics(data){
+ const keys=rows[0]?Object.keys(rows[0]):[];
+ const format=(k,v)=>v===null?'—':k.includes('₽')?num(v,2):/^\d{4}-\d\d-\d\d/.test(v)?when(v):esc(v);
+ return header('Операционные и аналитические запросы',report===7?btn('refresh','Обновить снимок','primary'):'')+
+ `<section class="panel"><div class="report-head"><select aria-label="Отчёт" id="report">${options(Object.fromEntries(reports.map((r,i)=>[i+1,(i+1)+'. '+r])),report)}</select>
+ ${report===7?small('Данные на момент последнего обновления. Изменение рассчитано к предыдущему календарному месяцу.'):''}</div>
+ ${table(keys,rows.map(r=>keys.map(k=>format(k,r[k]))),report===9?'Расхождений нет. Остатки совпадают с журналом.':'Нет данных')}
+ ${pager(data.length>10)}</section>`;
+}
