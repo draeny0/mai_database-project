@@ -48,3 +48,24 @@ function overview(d){
  <section class="panel"><h2>Средства по отделениям</h2><p class="sub">Доля в общем остатке</p>${d.branches.map(b=>`<div class="branch"><div class="between"><span>${esc(b.name)}</span><b>${num(b.total)} ₽</b></div><div class="bar"><div style="width:${m.funds?100*b.total/m.funds:0}%"></div></div></div>`).join('')}</section></div>
  <section class="panel"><div class="panel-title between"><h2>Последние операции</h2></div>${operations(d.latest,true)}</section>`;
 }
+function collection(data){
+ const c=section==='cards',ops=section==='operations',client=section==='clients';
+ const [subtitle,action,extra,placeholder]={
+ clients:['Анкеты и документы',btn('import','Импорт CSV','')+primary('client','Новый клиент'),'По имени','Имя, номер телефона или паспорт'],
+ accounts:['Рублёвые счета физических лиц',primary('account','Открыть счёт'),'По остатку','Номер, владелец или отделение'],
+ cards:['Выпуск, блокировка и лимиты',primary('card','Выпустить карту'),'По лимиту','Номер карты, счёт или держатель'],
+ }[section];
+ let content;
+ if(client)content=table(['Клиент','Телефон','Дата рождения','Паспорт','Счета',''],rows.map((r,i)=>[
+  '<b>'+esc(r.full_name)+'</b>'+small('№ '+r.id),esc(r.phone),when(r.born),'•••• '+esc(r.number.slice(-6)),r.accounts,
+  `<div class="inline">${btn('client','Изменить','link',i)}${btn('account','Открыть счёт','link',i)}${r.accounts?'':btn('delete','Удалить','danger',i)}</div>`]));
+ else if(c)content=table(['Карта','Держатель','Счёт','Действует до','Лимит в день','Статус',''],rows.map((r,i)=>[
+  '№ '+r.id,esc(r.full_name),'№ '+r.account_id,when(r.expires_on),rub(r.daily_limit),tag(r.status,true),r.status==='closed'?'':btn('state','Управление','link',i)]));
+ else content=table(['Счёт','Владелец','Отделение','Остаток','Статус',''],rows.map((r,i)=>[
+  '№ '+r.id+small(when(r.opened_at).slice(0,10)),esc(r.full_name),esc(r.branch),rub(r.amount),tag(r.status),
+  `<div class="inline">${r.status!=='closed'?btn('state','Статус','link',i):''}</div>`]));
+ return header(subtitle,action)+`<section class="panel"><form class="filters"><input type="search" aria-label="Поиск" placeholder="${placeholder}" name="q" value="${esc(q)}">
+ ${client?'':`<select aria-label="Фильтр" name="filter">${options({'':ops?'Все виды':'Все статусы',...(ops?kinds:states)},filter)}</select>`}
+ <select name="sort" aria-label="Сортировка">${options({'':'Сначала новые',first:'Сначала ранние',extra},sort)}</select>
+ <button>Найти</button></form>${content}${pager(data.length>10)}</section>`;
+}
