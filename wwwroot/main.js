@@ -21,6 +21,7 @@ async function load(reset=false) {
 
   let path;
   if (section === 'home') path = 'overview';
+  else path = 'list/' + section + '?' + new URLSearchParams({q, filter, sort, page});
 
   try {
     const data = await api(path);
@@ -30,10 +31,51 @@ async function load(reset=false) {
       main.innerHTML = overview(data);
       return;
     }
+    // Сервер возвращает до 11 строк. Одиннадцатая нужна для кнопки «Далее».
+    rows = data.slice(0,10);
+    if (!rows.length && page>1) {
+      page--;
+      return load();
+    }
+    main.innerHTML = collection(data);
   } catch (error) {
-    main.innerHTML = esc(error.message);
+    main.innerHTML = '<p class="error">' + esc(error.message) + '</p>' + btn('retry','Обновить','primary');
   }
 }
+
+// Кнопки вызывают функции из forms.js. У кнопки в строке есть номер этой строки.
+document.addEventListener('click', event => {
+  const button = event.target.closest('[data-action]');
+  if (!button) return;
+  const index = button.dataset.index;
+  const row = index === '' ? null : rows[Number(index)];
+  action(button.dataset.action, row).catch(error => notify(error.message));
+});
+
+main.onclick = event => {
+  const button = event.target.closest('[data-step]');
+  if (button) {
+    page += Number(button.dataset.step);
+    load();
+  }
+};
+
+main.onsubmit = event => {
+  event.preventDefault();
+  const fields = new FormData(event.target);
+  q = fields.get('q');
+  filter = fields.get('filter') || '';
+  sort = fields.get('sort');
+  page = 1;
+  load();
+};
+
+main.onchange = event => {
+  if (event.target.tagName === 'SELECT') {
+    event.target.form.requestSubmit();
+  }
+};
+
 window.onhashchange = () => {
   dialog.close();
   load(true);

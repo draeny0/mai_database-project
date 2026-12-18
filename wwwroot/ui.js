@@ -1,6 +1,6 @@
 'use strict';
 const $ = s=>document.querySelector(s), main=$('main'), dialog=$('dialog');
-const pages={home:'Обзор'};
+const pages={home:'Обзор',clients:'Клиенты',accounts:'Счета',cards:'Карты'};
 const kinds={transfer:'Перевод',deposit:'Пополнение',withdraw:'Выдача в кассе',atm:'Снятие по карте',reversal:'Сторно'};
 const states={active:'Активен',blocked:'Заблокирован',closed:'Закрыт'};
 const paths={
