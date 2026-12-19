@@ -8,6 +8,7 @@ if (args.FirstOrDefault() == "health")
     return;
 }
 if (args.FirstOrDefault() == "migrate") { Migrations.Run(); return; }
+if (args.FirstOrDefault() == "bench") { Benchmark.Run(args); return; }
 
 bool testing = args.FirstOrDefault() == "test";
 var builder = WebApplication.CreateBuilder(testing ? Array.Empty<string>() : args);
@@ -131,4 +132,5 @@ api.MapPost("/refresh", (Db db) =>
     db.Sql("SELECT refresh_stats()");
     return new {ok=true};
 });
-app.Run();
+if (testing) Checks.Run(app);
+else app.Run();
