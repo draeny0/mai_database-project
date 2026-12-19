@@ -132,4 +132,5 @@ api.MapPost("/refresh", (Db db) =>
     db.Sql("SELECT refresh_stats()");
     return new {ok=true};
 });
-app.Run();
+if (testing) Checks.Run(app);
+else app.Run();
