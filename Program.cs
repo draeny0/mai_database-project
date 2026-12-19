@@ -8,6 +8,7 @@ if (args.FirstOrDefault() == "health")
     return;
 }
 if (args.FirstOrDefault() == "migrate") { Migrations.Run(); return; }
+if (args.FirstOrDefault() == "bench") { Benchmark.Run(args); return; }
 
 bool testing = args.FirstOrDefault() == "test";
 var builder = WebApplication.CreateBuilder(testing ? Array.Empty<string>() : args);
