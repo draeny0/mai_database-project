@@ -1,0 +1,50 @@
+name: bereg-bank
+x-service: &service
+  build: .
+  environment: &client
+    PGHOST: db
+    PGDATABASE: ruble
+    PGUSER: bank_app
+    PGPASSWORD: ${APP_PASSWORD:?Run setup.ps1 first}
+
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: ruble
+      POSTGRES_USER: bank_owner
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run setup.ps1 first}
+      POSTGRES_INITDB_ARGS: --encoding=UTF8 --locale=C.UTF-8
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "bank_owner", "-d", "ruble"]
+      interval: 2s
+      timeout: 4s
+      retries: 40
+  migrate:
+    <<: *service
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PGHOST: db
+      PGDATABASE: ruble
+      PGUSER: bank_owner
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      APP_PASSWORD: ${APP_PASSWORD}
+    command: ["migrate"]
+  web:
+    <<: *service
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    ports:
+      - "127.0.0.1:${WEB_PORT:-8086}:8080"
+    healthcheck:
+      test: ["CMD", "dotnet", "Bank.dll", "health"]
+      interval: 5s
+      timeout: 4s
+      retries: 12
+volumes:
+  pgdata:
