@@ -60,10 +60,20 @@
 Для работы с таблицами через psql сначала выполните `SET search_path=bank,pg_catalog;` и `SET TIME ZONE 'Europe/Moscow';`. Полезные запросы для защиты
 
 ```sql
-SELECT * FROM schema_versions ORDER BY filename;
-SELECT * FROM journal ORDER BY id DESC LIMIT 5;
-SELECT * FROM entries WHERE operation_id = (SELECT max(id) FROM operations);
-SELECT * FROM reconciliation WHERE difference <> 0;
-SELECT entity,action,changed_at,actor,before_row,after_row
-FROM audit_log ORDER BY id DESC LIMIT 5;
+SELECT *
+FROM schema_versions
+ORDER BY filename;
+SELECT *
+FROM journal
+ORDER BY id DESC
+LIMIT 5;
+SELECT * FROM entries
+WHERE operation_id = (SELECT max(id) FROM operations);
+SELECT *
+FROM reconciliation
+WHERE difference <> 0;
+SELECT entity, action, changed_at, actor, before_row, after_row
+FROM audit_log
+ORDER BY id DESC
+LIMIT 5;
 ```

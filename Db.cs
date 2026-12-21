@@ -20,7 +20,6 @@ sealed class Db : IDisposable
     public static string Env(string key) => Environment.GetEnvironmentVariable(key)
         ?? throw new InvalidOperationException($"Задайте {key}");
 
-    // SQL и значения параметров передаются отдельно.
     private NpgsqlCommand Command(string query, object?[] values)
     {
         var command = new NpgsqlCommand(query, Conn);
@@ -29,14 +28,12 @@ sealed class Db : IDisposable
         return command;
     }
 
-    // Одна команда без результата или одно значение (например, id).
     public object? Sql(string query, params object?[] values)
     {
         using var command = Command(query, values);
         return command.ExecuteScalar();
     }
 
-    // Каждую строку результата читаем по именам столбцов. В JSON её превратит ASP.NET.
     public List<Dictionary<string,object?>> Rows(string query, params object?[] values)
     {
         using var command = Command(query, values);

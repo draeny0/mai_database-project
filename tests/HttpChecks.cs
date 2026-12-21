@@ -3,7 +3,6 @@ using System.Text.Json;
 
 static class HttpChecks
 {
-    // Настоящий Kestrel со случайным портом на loopback, с той же тестовой БД.
     public static async Task Run(WebApplication app,Action<bool,string> check)
     {
         app.Urls.Add("http://127.0.0.1:0");
@@ -48,7 +47,6 @@ static class HttpChecks
             response.EnsureSuccessStatusCode();
             check((await response.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("accepted").GetInt32()==0,
                 "HTTP · повторная загрузка не создала дубликаты");
-            // Дополнительные проверки используют новую анкету и отдельный перевод.
             var again=await http.PostAsJsonAsync("clients",c);
             again.EnsureSuccessStatusCode();
             id=(await again.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetInt64();

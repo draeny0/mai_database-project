@@ -1,6 +1,5 @@
 'use strict';
 
-// Одна таблица для главной страницы и полного журнала.
 function operations(list, short=false) {
   const headers = ['Операция','Дата и время','Со счёта','На счёт','Сумма','Статус'];
   if (!short) headers.splice(4,0,'Назначение');
@@ -28,7 +27,6 @@ function operations(list, short=false) {
   return table(headers,data);
 }
 
-// График и сводка используют уже рассчитанные в PostgreSQL суммы.
 function chart(input){
  const data=[...input].reverse(),max=Math.max(5000,Math.ceil(Math.max(...data.map(x=>x.total))/5000)*5000);
  if(!data.length)return '<p class="empty">Нет переводов</p>';

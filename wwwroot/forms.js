@@ -1,6 +1,5 @@
 'use strict';
 
-// Общая форма: собираем поля в объект и передаём его обработчику.
 function input(label,name,value='',type='text',attrs='',cl='full'){
  return `<label class="${cl}">${label}<input required type="${type}" name="${name}" value="${esc(value)}" ${attrs}></label>`;
 }
@@ -30,7 +29,6 @@ function modal(title,fields,submit,handler){
  return form;
 }
 
-// Операция из формы. Балансы и лимиты проверяет PostgreSQL.
 function payment(data, account) {
   const accounts = {};
   for (const a of data.accounts)
@@ -48,7 +46,6 @@ function payment(data, account) {
     input('Сумма, ₽','amount','','number','min="0.01" max="999999999999.99" step="0.01"') +
     input('Назначение','memo','','text','minlength="2" maxlength="150"');
 
-  // Один идентификатор на открытое окно, включая повторную отправку.
   const token = crypto.randomUUID();
   const form = modal('Новая операция', fields, 'Провести', async values => {
     values.token = token;
@@ -80,7 +77,6 @@ function payment(data, account) {
   updateFields();
 }
 
-// Показываем фактические строки entries. Сумма приходит из того же SELECT.
 async function showEntries(operation) {
   const lines = await api('operations/' + operation.id + '/entries');
   if (lines.length !== 2) throw Error('Проверьте число проводок');

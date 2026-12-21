@@ -1,6 +1,5 @@
 'use strict';
 
-// Навигация, строки таблицы и параметры запроса к серверу.
 let section, rows = [], page = 1, report = 1;
 let q = '', filter = '', sort = '';
 let version = 0;
@@ -26,13 +25,12 @@ async function load(reset=false) {
 
   try {
     const data = await api(path);
-    if (request !== version) return; // Пользователь успел сменить раздел.
+    if (request !== version) return;
     if (section === 'home') {
       rows = data.latest;
       main.innerHTML = overview(data);
       return;
     }
-    // Сервер возвращает до 11 строк. Одиннадцатая нужна для кнопки «Далее».
     rows = data.slice(0,10);
     if (!rows.length && page>1) {
       page--;
@@ -44,7 +42,6 @@ async function load(reset=false) {
   }
 }
 
-// Кнопки вызывают функции из forms.js. У кнопки в строке есть номер этой строки.
 document.addEventListener('click', event => {
   const button = event.target.closest('[data-action]');
   if (!button) return;

@@ -2,14 +2,12 @@
 <style>text{font-family:Segoe UI,Arial,sans-serif;fill:#162c48;font-size:16px}.heading{font-weight:700;font-size:32px}.sub{fill:#4c627d;font-size:16px}.table{font-weight:700;fill:white;font-size:19px}.desc{font-size:14px;fill:#e2efff}.key{font-weight:700;fill:#116f72;font-size:13px}.type{fill:#657991;font-size:14px}.label{font-weight:600;fill:#2556a5;font-size:15px}.note{font-weight:600;font-size:18px}</style>
 <rect width="100%" height="100%" fill="#f3f6fb"/>
 <text x="40" y="56" class="heading" text-anchor="start">Берег   /   Связи банковской системы</text>
-<text x="40" y="90" class="sub" text-anchor="start">PostgreSQL 16     •     Схема bank     •     Ключи и кратности после миграции лимитов</text>
-<text x="1530" y="54" class="label" text-anchor="end">PK   первичный ключ      FK   внешний ключ      UQ   уникальность</text>
 <path d="M350 233H433" stroke="#547ba9" stroke-width="2.2" stroke-linejoin="round" fill="none"/>
 <text x="391" y="221" class="label" text-anchor="middle">1 : N</text>
 <path d="M743 233H826" stroke="#547ba9" stroke-width="2.2" stroke-linejoin="round" fill="none"/>
 <text x="784" y="221" class="label" text-anchor="middle">1 : 1</text>
 <path d="M588 168V136H1374V168" stroke="#547ba9" stroke-width="2.2" stroke-linejoin="round" fill="none"/>
-<text x="981" y="127" class="label" text-anchor="middle">1 : N     •     движения счёта</text>
+<text x="981" y="127" class="label" text-anchor="middle">1 : N</text>
 <path d="M588 420V477" stroke="#547ba9" stroke-width="2.2" stroke-linejoin="round" fill="none"/>
 <text x="617" y="455" class="label" text-anchor="middle">1 : N</text>
 <path d="M350 576H433" stroke="#547ba9" stroke-width="2.2" stroke-linejoin="round" fill="none"/>
@@ -17,14 +15,11 @@
 <path d="M743 576H826" stroke="#547ba9" stroke-width="2.2" stroke-linejoin="round" fill="none"/>
 <text x="784" y="565" class="label" text-anchor="middle">1 : N</text>
 <path d="M1136 674H1219" stroke="#547ba9" stroke-width="2.2" stroke-linejoin="round" fill="none"/>
-<text x="1177" y="662" class="label" text-anchor="middle">0..1 : N</text>
+<text x="1177" y="662" class="label" text-anchor="middle">1 : N</text>
 <path d="M1374 327V477" stroke="#547ba9" stroke-width="2.2" stroke-linejoin="round" fill="none"/>
 <text x="1410" y="412" class="label" text-anchor="middle">2 : 1</text>
 <path d="M195 698V806" stroke="#547ba9" stroke-width="2.2" stroke-linejoin="round" fill="none"/>
 <text x="224" y="760" class="label" text-anchor="middle">1 : 1</text>
-<path d="M1529 562H1578V713H1529" stroke="#547ba9" stroke-width="2.2" stroke-linejoin="round" fill="none"/>
-<text x="1578" y="550" class="label" text-anchor="middle">0..1</text>
-<text x="1578" y="738" class="label" text-anchor="middle">0..1</text>
 <rect x="40" y="168" rx="12" width="310" height="159" stroke="#cedaea" fill="white"/>
 <path d="M40 216v-36q0-12 12-12h286q12 0 12 12v36Z" fill="#183860"/>
 <text x="55" y="199" class="table" text-anchor="start">branches</text>
@@ -132,10 +127,10 @@
 <text x="839" y="552" class="key" text-anchor="start">PK</text>
 <text x="894" y="552" class="" text-anchor="start">id</text>
 <text x="1121" y="552" class="type" text-anchor="end">bigint</text>
-<text x="839" y="583" class="key" text-anchor="start">FK¹</text>
+<text x="839" y="583" class="key" text-anchor="start">FK</text>
 <text x="894" y="583" class="" text-anchor="start">account_id</text>
 <text x="1121" y="583" class="type" text-anchor="end">bigint</text>
-<text x="839" y="614" class="key" text-anchor="start">FK¹</text>
+<text x="839" y="614" class="key" text-anchor="start">FK</text>
 <text x="894" y="614" class="" text-anchor="start">client_id</text>
 <text x="1121" y="614" class="type" text-anchor="end">bigint</text>
 <text x="839" y="645" class="key" text-anchor="start">
@@ -227,11 +222,4 @@
 </text>
 <text x="501" y="986" class="" text-anchor="start">after_row</text>
 <text x="728" y="986" class="type" text-anchor="end">jsonb</text>
-<text x="826" y="826" class="note" text-anchor="start">Как читать схему</text>
-<text x="826" y="862" class="sub" text-anchor="start">¹ Оба поля карты образуют один внешний ключ на holders.</text>
-<text x="826" y="894" class="sub" text-anchor="start">На клиентский счёт приходится один владелец и любое число доверенных лиц.</text>
-<text x="826" y="926" class="sub" text-anchor="start">Касса не имеет владельца. За каждой операцией закреплены две проводки.</text>
-<text x="826" y="958" class="sub" text-anchor="start">Связь operations с самой собой хранит одно возможное сторно.</text>
-<text x="826" y="990" class="sub" text-anchor="start">Аудит получают триггеры клиентов, счетов и карт. Внешних ключей у него нет.</text>
-<text x="40" y="1045" class="sub" text-anchor="start">Для 1 : N допускается отсутствие дочерних строк. Функция book проверяет обе проводки до завершения операции.</text>
 </svg>

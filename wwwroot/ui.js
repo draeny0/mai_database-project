@@ -35,7 +35,6 @@ function notify(message) {
   timer = setTimeout(() => toast.hidden = true, 4200);
 }
 
-// Вся связь со стороны браузера с C# проходит через одну функцию.
 async function api(url, body, method) {
   const csv = typeof body === 'string';
   const response = await fetch('/api/' + url, {
